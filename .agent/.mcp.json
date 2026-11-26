@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "gemini-notebook-mcp": {
+      "command": "C:\\Users\\Taron\\.local\\bin\\notebooklm-mcp.EXE"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorldGen Path A Inspector (v0.1)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h1>WorldGen v0.1</h1>
+      <p class="subtitle">Path A — Proof-of-Feel Sandbox</p>
+
+      <section class="panel">
+        <h2>AI Direction (g)</h2>
+        <div class="slider-row">
+          <input id="ai-slider" type="range" min="0" max="1" step="0.05" value="0.5" />
+          <span id="ai-value">0.50</span>
+        </div>
+        <div class="hint">0.0 Seed | 0.5 Collaborative | 1.0 Hard Lock</div>
+        <label class="checkbox-row">
+          <input id="allow-l0" type="checkbox" checked />
+          Allow L0 Escalation (Aquifer/River)
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>Viewport Layer</h2>
+        <select id="layer-select">
+          <option value="elev">Elevation (m)</option>
+          <option value="delta_h">Warping ΔH (m)</option>
+          <option value="moisture">Moisture (mm/yr)</option>
+          <option value="biome">Biomes (Derived L1)</option>
+        </select>
+      </section>
+
+      <section class="panel">
+        <h2>ControlNet Brush</h2>
+        <div class="btn-group">
+          <button class="brush-btn active" data-brush="river">River</button>
+          <button class="brush-btn" data-brush="ridge">Ridge +</button>
+          <button class="brush-btn" data-brush="city">City 40k</button>
+        </div>
+        <div class="actions">
+          <button id="solve-btn" class="primary">Run Solve</button>
+          <button id="reset-btn">Reset Seed</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Adversarial Fixtures</h2>
+        <div class="actions">
+          <button id="preset-river">Uphill River</button>
+          <button id="preset-desert">Desert City</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Telemetry</h2>
+        <pre id="telemetry-out">Loading...</pre>
+      </section>
+    </aside>
+
+    <main class="viewport">
+      <canvas id="world-canvas" width="645" height="645"></canvas>
+      <div id="hover-info" class="hud">Hover canvas for coordinates</div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
