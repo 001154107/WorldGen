@@ -1,0 +1,49 @@
+{
+  "project": "causal-diffusion-worldgen-harness",
+  "spec_version": "1.0.0",
+  "spec_sha256": "<POPULATE_ON_INIT>",
+  "active_phase": 1,
+  "phase_status": {
+    "1_core_and_inspector": "IN_PROGRESS",
+    "2_ruleforge_compiler": "LOCKED",
+    "3_delta_ledger": "LOCKED",
+    "4_onnx_l0_provider": "LOCKED",
+    "5_c_abi_and_contract": "LOCKED"
+  },
+  "locked_invariants": {
+    "cpp_standard": "C++20",
+    "fast_math_forbidden": true,
+    "headless_core_zero_engine_deps": true,
+    "units": "metric"
+  },
+  "gate_telemetry": {
+    "phase_1": {
+      "uphill_river_warp_ms": null,
+      "desert_city_converged": false,
+      "cube_sphere_seam_continuity_pass": false,
+      "determinism_hash_run1": null,
+      "determinism_hash_run2": null,
+      "asan_ubsan_clean": false
+    },
+    "phase_2": {
+      "static_verifier_pass": false,
+      "monte_carlo_20_seeds_converged": false,
+      "two_genre_hotswap_pass": false
+    },
+    "phase_3": {
+      "ten_thousand_rocks_memory_kb": null,
+      "lazy_decay_hooks_pass": false,
+      "l4_to_l3_compression_pass": false
+    },
+    "phase_4": {
+      "onnx_tile_amortized_ms": null,
+      "cpu_fallback_parity_pass": false
+    },
+    "phase_5": {
+      "c_abi_zero_leaks": false,
+      "chunk_query_p99_ms": null,
+      "flatbuffers_roundtrip_pass": false
+    }
+  },
+  "blockers": []
+}
