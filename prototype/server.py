@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from solvers.causal import CausalSolver
+from solvers.persistence import DeltaLedger
 from solvers.terrain import TerrainState
 
 ROOT_DIR = Path(__file__).resolve().parent
@@ -21,6 +22,7 @@ class PrototypeApp:
     def __init__(self, ir_path: Path = DEFAULT_IR) -> None:
         self.terrain = TerrainState()
         self.causal = CausalSolver(ir_path)
+        self.ledger = DeltaLedger()
         self.ai_direction_g: float = 0.5
         self.last_telemetry: dict[str, Any] = self.causal.solve(
             self.ai_direction_g, moisture_grid=self.terrain.moisture
@@ -71,6 +73,7 @@ class PrototypeApp:
             "river_mask": self.terrain.river_mask.tolist(),
             "aquifer_mask": np.round(self.terrain.aquifer_mask, 3).tolist(),
             "telemetry": self.last_telemetry,
+            "persistence": self.ledger.get_snapshot(),
         }
 
 
@@ -106,6 +109,7 @@ class PrototypeHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/reset":
             seed = int(data.get("seed", 42))
             self.app.terrain.reset(seed)
+            self.app.ledger.reset()
             self.app.last_telemetry = self.app.causal.solve(
                 self.app.ai_direction_g, moisture_grid=self.app.terrain.moisture
             )
@@ -115,6 +119,23 @@ class PrototypeHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/solve":
             payload = self.app.run_solve(data)
             self._send_json(200, payload)
+            return
+
+        if self.path == "/api/persistence":
+            action = data.get("action", "")
+            if action == "steal_bow":
+                self.app.ledger.trigger_steal_bow()
+            elif action == "abandon_camp":
+                self.app.ledger.trigger_abandon_camp()
+            elif action == "visit_camp":
+                self.app.ledger.visit_camp_anchor_reset()
+            elif action == "burn_farm":
+                self.app.ledger.trigger_burn_farm(64)
+            elif action == "drop_rocks":
+                self.app.ledger.trigger_drop_rocks(10000)
+            elif action == "advance_time":
+                self.app.ledger.advance_time(float(data.get("delta_hours", 0.0)))
+            self._send_json(200, self.app.get_state_payload())
             return
 
         self._send_json(404, {"error": f"Unknown endpoint: {self.path}"})

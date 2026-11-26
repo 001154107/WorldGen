@@ -1,29 +1,29 @@
 # Active Session Handoff (Max 120 Lines)
 
 ## Current Objective
-- **Phase:** 0 — Path A Prototype v0.1 ("Proof-of-Feel" Spike, see `docs/PROTOTYPE_SPEC.md`)
-- **Active Task:** Interactive feel-tuning in browser UI (`http://127.0.0.1:8765`), then prepare Path A v0.2 (Homeostatic Persistence Sandbox).
+- **Phase:** 0 — Path A Prototype v0.1 + v0.2 Complete (`docs/PROTOTYPE_SPEC.md`)
+- **Active Task:** Ready to extract `docs/MASTER_SPEC.md` + `schemas/` and prepare C++20 Phase 1 toolchain (`CMake` + `Ninja` + `ClangCL`).
 
 ## Completed Since Last Gate
-- Implemented Tree-PAVA + 2D Screened Poisson (`spsolve`) + moisture halo diffusion in `prototype/solvers/terrain.py`.
-- Implemented Damped Log-Domain LBP + integer-millunit Min-Cost Flow + Escalation Ladder + `UNRESOLVED_HOTSPOT` in `prototype/solvers/causal.py`.
-- Wired interactive HTML5 Canvas painting, layer heatmaps (Elevation, $\Delta H$, Moisture, Biomes), debounced AI Direction slider, and one-click adversarial fixture presets in `prototype/static/app.js`.
+- Verified live `/api/solve` for **Uphill River** (`87.94 ms`, `392.12 m` max carve, `1.85e-15` residual) and **Desert City** (`13.83 ms`, Rank 1 `artesian_aquifer_oasis`) and recorded calibrated constants in `docs/PROTOTYPE_SPEC.md` Section 4.
+- Implemented Path A v0.2 Homeostatic Persistence in `prototype/solvers/persistence.py` (`DeltaLedger`, analytical `ReversionPressure` decay, Player Anchor Resets, Steal Bow / Abandon Camp / Burn Farm L4->L3 compression, and 10,000-Rock 8 KiB ring buffer).
+- Wired `/api/persistence` and Persistence Sandbox + time-step buttons into `prototype/server.py`, `prototype/static/index.html`, and `prototype/static/app.js`.
 
 ## Active Files Touched
-- `prototype/solvers/terrain.py`
-- `prototype/solvers/causal.py`
+- `docs/PROTOTYPE_SPEC.md`
+- `prototype/solvers/persistence.py`
 - `prototype/server.py`
-- `prototype/static/index.html`, `prototype/static/style.css`, `prototype/static/app.js`
+- `prototype/static/index.html`, `prototype/static/app.js`
 - `prototype/tests/test_smoke.py`
 
 ## Last Verification Command & Result
 - **Command:** `python -m unittest discover -s prototype/tests -v`
-- **Result:** `Ran 4 tests in 0.395s — OK` (`test_riverland_ir_spectral_radius`, `test_uphill_river_pava_and_screened_poisson`, `test_desert_metropolis_escalation_and_hotspot`, `test_determinism_across_independent_runs`).
+- **Result:** `Ran 8 tests in 0.422s — OK` (all 4 v0.1 + all 4 v0.2 tests passing).
 
 ## Exact Next 3 Micro-Steps
-1. Launch `python prototype/server.py --port 8765`, test Uphill River & Desert City presets interactively, and record tuned constants in `docs/PROTOTYPE_SPEC.md` Section 4.
-2. Add Path A v0.2 Homeostatic Persistence (`ReversionPressure` analytical decay, Player Anchor Resets, Steal Bow / Abandon Camp / Burn Farm / 10k Rocks) + time-scrub slider.
-3. Once math feel is locked in `docs/PROTOTYPE_SPEC.md`, extract `docs/MASTER_SPEC.md` + `schemas/` and begin C++20 Phase 1.
+1. Extract `docs/MASTER_SPEC.md` and `schemas/*.json` from `docs/WorldgenResearch.pdf` and populate `spec_sha256` in `.agent/STATE.json`.
+2. Install `CMake >= 3.25`, `Ninja`, and `LLVM/ClangCL >= 17` (or Visual Studio Build Tools with ClangCL) on Windows for C++20 Phase 1.
+3. Scaffold `CMakeLists.txt`, `CMakePresets.json`, and `core/topology/cube_sphere_topology.hpp`.
 
 ## Open Questions / Spec Ambiguities
-- None.
+- **Blocker for C++20 Phase 1:** `cmake`, `ninja`, and `clang-cl`/`cl` are not yet installed on this workstation.

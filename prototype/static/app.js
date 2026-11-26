@@ -134,16 +134,16 @@ function render() {
   });
 }
 
-function updateTelemetryView(telemetry) {
+function updateTelemetryView(telemetry, persistence) {
   const summary = { ...telemetry };
   delete summary.beliefs;
-  telemetryOut.textContent = JSON.stringify(summary, null, 2);
+  telemetryOut.textContent = JSON.stringify({ solver: summary, persistence }, null, 2);
 }
 
 async function fetchState() {
   const res = await fetch("/api/state");
   state = await res.json();
-  updateTelemetryView(state.telemetry);
+  updateTelemetryView(state.telemetry, state.persistence);
   render();
 }
 
@@ -160,8 +160,18 @@ async function runSolve() {
     }),
   });
   state = await res.json();
-  updateTelemetryView(state.telemetry);
+  updateTelemetryView(state.telemetry, state.persistence);
   render();
+}
+
+async function runPersistence(payload) {
+  const res = await fetch("/api/persistence", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  state = await res.json();
+  updateTelemetryView(state.telemetry, state.persistence);
 }
 
 function toGridCoords(evt) {
@@ -225,8 +235,15 @@ document.getElementById("reset-btn").addEventListener("click", async () => {
   cityPins = [];
   const res = await fetch("/api/reset", { method: "POST", body: "{}" });
   state = await res.json();
-  updateTelemetryView(state.telemetry);
+  updateTelemetryView(state.telemetry, state.persistence);
   render();
+});
+
+document.querySelectorAll(".pers-btn").forEach((btn) => {
+  btn.addEventListener("click", () => runPersistence({ action: btn.dataset.action }));
+});
+document.querySelectorAll(".time-btn").forEach((btn) => {
+  btn.addEventListener("click", () => runPersistence({ action: "advance_time", delta_hours: parseFloat(btn.dataset.hrs) }));
 });
 
 document.getElementById("preset-river").addEventListener("click", () => {

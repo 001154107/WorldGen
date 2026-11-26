@@ -75,7 +75,7 @@ Keeping **UE5 PCG (5.6–5.8+)** as the primary 3D target imposes three concrete
 | Parameter | Spec Default | Tuned Path A Value | Notes / Observed Feel |
 | --- | --- | --- | --- |
 | `coarse_grid_n` | `129` | `129` | 12.8 km × 12.8 km at 100 m/cell |
-| `sp_screen_length_m` | `1200.0` | `1200.0` | Pending interactive river-carve feel test |
-| `pava_eps_min_upland` | `0.002` | `0.002` | Pending uphill-river fixture test |
-| `lbp_damping_alpha` | `0.50` | `0.50` | Pending Riverland Feudal Valley convergence test |
-| `stiffness_kappa[0..3]` | `[100, 20, 5, 1]` | `[100, 20, 5, 1]` | Pending Desert Metropolis slider sweep |
+| `sp_screen_length_m` | `1200.0` | `1200.0` | Verified on Uphill River (`87.94 ms` `spsolve`, `1.85e-15` rel residual, `392.12 m` max carve, smooth valley) |
+| `pava_eps_min_upland` | `0.002` | `0.002` | Verified monotonic (`pava_monotonic_ok=true`, 89 river cells) |
+| `lbp_damping_alpha` | `0.50` | `0.50` | Converges in `14` sweeps (`lbp_max_delta=9.62e-05`, `13.83–14.04 ms` total causal solve) |
+| `stiffness_kappa[0..3]` | `[100, 20, 5, 1]` | `[100, 20, 5, 1]` | Desert City (`40,000` pop at `g=1.0`) triggers Rank 1 `artesian_aquifer_oasis` cleanly |

@@ -11,6 +11,7 @@ if str(PROTOTYPE_DIR) not in sys.path:
 
 from server import PrototypeApp  # noqa: E402
 from solvers.causal import CausalSolver  # noqa: E402
+from solvers.persistence import DeltaLedger  # noqa: E402
 from solvers.terrain import TerrainState  # noqa: E402
 
 
@@ -85,6 +86,46 @@ class PrototypeV01Tests(unittest.TestCase):
         self.assertEqual(p1["elev"], p2["elev"])
         self.assertEqual(p1["moisture"], p2["moisture"])
         self.assertEqual(p1["telemetry"]["beliefs"], p2["telemetry"]["beliefs"])
+
+    def test_v02_steal_bow_resolution_and_zero_bytes(self) -> None:
+        ledger = DeltaLedger()
+        ledger.trigger_steal_bow()
+        self.assertEqual(len(ledger.deltas), 1)
+        ledger.advance_time(27.0)  # > 26.63h expiry
+        self.assertEqual(len(ledger.deltas), 0)
+        self.assertEqual(ledger.town_ledger["timber"], 23.0)
+        self.assertEqual(ledger.town_ledger["forged_tools"], 11.0)
+        self.assertEqual(ledger.get_snapshot()["sqlite_wal_bytes"], 0)
+
+    def test_v02_abandon_camp_anchor_reset_and_loot_migration(self) -> None:
+        ledger = DeltaLedger()
+        ledger.trigger_abandon_camp()
+        ledger.advance_time(72.0)
+        self.assertEqual(len(ledger.deltas), 1)
+        ledger.visit_camp_anchor_reset()
+        ledger.advance_time(55.0)  # 127h total — still alive due to anchor reset!
+        self.assertEqual(len(ledger.deltas), 1)
+        ledger.advance_time(100.0)
+        self.assertEqual(len(ledger.deltas), 0)
+        self.assertEqual(ledger.town_ledger["trader_stock_value"], 45.0)
+
+    def test_v02_burn_farm_l4_to_l3_compression(self) -> None:
+        ledger = DeltaLedger()
+        res = ledger.trigger_burn_farm(64)
+        self.assertEqual(res["compressed_lots"], 1)
+        self.assertEqual(len(ledger.deltas), 0)
+        self.assertEqual(len(ledger.l3_lot_flags), 1)
+        self.assertEqual(ledger.l3_lot_flags["farm_lot_0"]["state"], "REGROWING")
+        self.assertEqual(ledger.get_snapshot()["sqlite_wal_bytes"], 32)
+
+    def test_v02_ten_thousand_rocks_bounded_ring(self) -> None:
+        ledger = DeltaLedger()
+        ledger.trigger_drop_rocks(10000)
+        snap = ledger.get_snapshot()
+        self.assertEqual(snap["clutter_total_dropped"], 10000)
+        self.assertEqual(snap["clutter_ring_entries"], 256)
+        self.assertEqual(snap["clutter_ring_bytes"], 8192)
+        self.assertEqual(snap["sqlite_wal_bytes"], 0)
 
 
 if __name__ == "__main__":
